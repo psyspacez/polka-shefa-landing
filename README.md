@@ -2,6 +2,8 @@
 
 Статический интерактивный лендинг для open-source Telegram-бота и кулинарного канала **[Полка шефа (`psyspacez/polka-shefa`)](https://github.com/psyspacez/polka-shefa)**.
 
+🌐 **Открыть живой лендинг:** [https://psyspacez.github.io/polka-shefa-landing/](https://psyspacez.github.io/polka-shefa-landing/)
+
 ## Что внутри
 
 - Интерактивный симулятор Telegram прямо на странице:
