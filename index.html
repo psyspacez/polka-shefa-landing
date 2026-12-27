@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Полка шефа — Telegram-бот и платформа для кулинарного канала</title>
+  <meta
+    name="description"
+    content="Полка шефа — умный Telegram-бот для кулинарного канала: приём рецептов с фото с телефона и ПК, белый список авторов, поиск с морфологией без е/ё, подбор по 2–4 продуктам, автопостинг из Excel и маркировка рекламы erid."
+  >
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#" class="brand" aria-label="Полка шефа">
+        <span class="brand-mark" aria-hidden="true">🍲</span>
+        <span class="brand-text">Полка шефа</span>
+        <span class="brand-tag">Telegram Bot + Channel</span>
+      </a>
+      <nav class="topnav" aria-label="Разделы страницы">
+        <a href="#demo">Интерактивное демо</a>
+        <a href="#features">Возможности</a>
+        <a href="#workflow">Как это работает</a>
+        <a href="#deploy">Архитектура и VPS</a>
+      </nav>
+      <a
+        href="https://github.com/psyspacez/polka-shefa"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn-sm btn-primary"
+      >
+        Установить бота (GitHub)
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">
+            <span class="dot" aria-hidden="true"></span>
+            Python 3.12 • aiogram 3 • PostgreSQL 16 • Docker
+          </div>
+          <h1>Кулинарный канал на автопилоте и живая книга рецептов в Telegram</h1>
+          <p class="lead">
+            <strong>«Полка шефа»</strong> принимает рецепты от подписчиков с телефона и компьютера,
+            отправляет новичков на модерацию и формирует белый список, ищет блюда по формам слов без разницы
+            <code>е/ё</code> и по 2–4 продуктам из холодильника, ведёт автопостинг из таблиц и сам маркирует рекламу с <code>erid</code>.
+          </p>
+          <div class="hero-actions">
+            <a href="#demo" class="btn btn-primary">Попробовать демо прямо здесь</a>
+            <a
+              href="https://github.com/psyspacez/polka-shefa"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-ghost"
+            >
+              Скачать и запустить своего бота →
+            </a>
+          </div>
+
+          <dl class="metrics" aria-label="Ключевые показатели бота">
+            <div class="metric">
+              <dt>Категорий с хэштегами</dt>
+              <dd>9</dd>
+            </div>
+            <div class="metric">
+              <dt>Фото с телефона или ПК</dt>
+              <dd>до 5</dd>
+            </div>
+            <div class="metric">
+              <dt>Автопостов по расписанию</dt>
+              <dd>3–4 / день</dd>
+            </div>
+            <div class="metric">
+              <dt>Маркировка рекламы ФЗ-38</dt>
+              <dd>erid</dd>
+            </div>
+          </dl>
+        </div>
+
+        <!-- LIVE INTERACTIVE TELEGRAM DEMO -->
+        <div class="demo-shell" id="demo">
+          <div class="demo-tabs" role="tablist" aria-label="Сценарии работы бота">
+            <button
+              type="button"
+              role="tab"
+              class="demo-tab is-active"
+              aria-selected="true"
+              aria-controls="panel-post"
+              data-tab="post"
+            >
+              📸 Умный пост
+            </button>
+            <button
+              type="button"
+              role="tab"
+              class="demo-tab"
+              aria-selected="false"
+              aria-controls="panel-products"
+              data-tab="products"
+            >
+              🥕 2–4 продукта
+            </button>
+            <button
+              type="button"
+              role="tab"
+              class="demo-tab"
+              aria-selected="false"
+              aria-controls="panel-submit"
+              data-tab="submit"
+            >
+              📝 Предложка
+            </button>
+            <button
+              type="button"
+              role="tab"
+              class="demo-tab"
+              aria-selected="false"
+              aria-controls="panel-admin"
+              data-tab="admin"
+            >
+              ⚙️ Админка
+            </button>
+          </div>
+
+          <div class="tg-window">
+            <div class="tg-header">
+              <div class="tg-avatar" aria-hidden="true">ПШ</div>
+              <div class="tg-title-group">
+                <div class="tg-chat-title" id="tg-chat-title">Канал «Полка шефа»</div>
+                <div class="tg-chat-sub" id="tg-chat-sub">режим публикации 1–5 фото и лимита 1 024 знака</div>
+              </div>
+              <span class="tg-badge">LIVE</span>
+            </div>
+
+            <!-- PANEL 1: SMART POST -->
+            <div class="tg-body is-active" id="panel-post" role="tabpanel">
+              <div class="demo-toolbar">
+                <span class="toolbar-label">Режим рецепта:</span>
+                <div class="segmented" role="group" aria-label="Тип поста">
+                  <button type="button" class="seg-btn is-active" data-post-mode="album">
+                    3 фото + &gt;1 024 знаков
+                  </button>
+                  <button type="button" class="seg-btn" data-post-mode="single">
+                    1 фото (короткий)
+                  </button>
+                </div>
+              </div>
+
+              <div id="smart-post-album">
+                <div class="tg-bubble tg-bubble-album">
+                  <div class="photo-grid" aria-label="Альбом из 3 фото блюда">
+                    <div class="photo-cell photo-main">
+                      <span>🍖</span>
+                      <small>Фото 1 (обложка)</small>
+                    </div>
+                    <div class="photo-cell">
+                      <span>🧄</span>
+                      <small>Фото 2</small>
+                    </div>
+                    <div class="photo-cell">
+                      <span>🌿</span>
+                      <small>Фото 3</small>
+                    </div>
+                  </div>
+                  <div class="tg-caption anchor-caption">
+                    🍽 <strong>Томлёная говядина со свёклой</strong> • <span class="tg-link">#горячее</span><br>
+                    <span class="tg-link">📖 Открыть полный рецепт в боте</span>
+                  </div>
+                  <div class="tg-meta">13:00 • альбом с якорем для репостов</div>
+                </div>
+
+                <div class="tg-bubble">
+                  <div class="silent-pill">🔕 Второе сообщение без звука (disable_notification)</div>
+                  <p class="tg-heading">Томлёная говядина со свёклой</p>
+                  <p class="tg-tags"><span class="tg-link">#горячее</span> • ⏱ 1 ч 30 мин</p>
+                  <p class="tg-sec"><strong>Ингредиенты:</strong><br>
+                    Говядина (лопатка) — 700 г<br>
+                    Свёкла запечённая — 250 г<br>
+                    Сливки 20% — 150 мл • Чеснок — 3 зубчика
+                  </p>
+                  <p class="tg-sec"><strong>Приготовление:</strong><br>
+                    1. Нарежьте говядину крупным кубиком и обжарьте на сильном огне до корочки. 2. Убавьте огонь, добавьте бульон и томите под крышкой…
+                  </p>
+                  <p class="tg-muted"><em>Полный рецепт — по кнопке ниже 👇</em></p>
+                  <div class="tg-ad">
+                    ──────────────<br>
+                    Фермерское мясо с доставкой за 2 часа — скидка 15% по коду SHEF<br>
+                    <em>Реклама. ООО «ВкусМаркет», ИНН 7700000000 • erid: 2VtzqvShef01</em>
+                  </div>
+                  <div class="tg-meta">986 / 1 024 знаков • 13:00</div>
+                </div>
+
+                <div class="tg-inline-kb">
+                  <button type="button" class="tg-ikb-btn" data-jump-tab="submit">
+                    📖 Открыть полный рецепт ↗
+                  </button>
+                  <button type="button" class="tg-ikb-btn">
+                    🛒 Перейти в магазин ↗
+                  </button>
+                </div>
+              </div>
+
+              <div id="smart-post-single" hidden>
+                <div class="tg-bubble">
+                  <div class="single-photo-box">
+                    <span>🍳</span>
+                    <small>1 фото — единый пост send_photo</small>
+                  </div>
+                  <p class="tg-heading">Сырники с ванилью за 20 минут</p>
+                  <p class="tg-tags"><span class="tg-link">#завтраки</span> • ⏱ 20 мин</p>
+                  <p class="tg-sec"><strong>Ингредиенты:</strong><br>
+                    Творог 5% — 350 г • Яйцо — 1 шт. • Мука — 40 г • Сахар — 25 г
+                  </p>
+                  <p class="tg-sec"><strong>Приготовление:</strong><br>
+                    Разомните творог вилкой, вмешайте яйцо и муку. Обжарьте шайбы по 3 минуты с каждой стороны под крышкой.
+                  </p>
+                  <div class="tg-ad">
+                    ──────────────<br>
+                    Фермерский творог со скидкой 15% по коду SHEF<br>
+                    <em>Реклама. ООО «ВкусМаркет», ИНН 7700000000 • erid: 2VtzqvShef01</em>
+                  </div>
+                  <div class="tg-meta">412 / 1 024 знаков • весь текст поместился целиком</div>
+                </div>
+                <div class="tg-inline-kb">
+                  <button type="button" class="tg-ikb-btn">
+                    🛒 Перейти в магазин ↗
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- PANEL 2: PRODUCT MATCHER & MORPHOLOGY SEARCH -->
+            <div class="tg-body" id="panel-products" role="tabpanel" hidden>
+              <div class="demo-toolbar demo-toolbar-col">
+                <span class="toolbar-label">Кликни 2–4 продукта (как в боте):</span>
+                <div class="chip-picker" id="product-chips">
+                  <button type="button" class="prod-chip is-selected" data-prod="Курица">✅ Курица</button>
+                  <button type="button" class="prod-chip is-selected" data-prod="Сыр">✅ Сыр</button>
+                  <button type="button" class="prod-chip is-selected" data-prod="Картофель">✅ Картофель</button>
+                  <button type="button" class="prod-chip" data-prod="Свёкла">Свёкла</button>
+                  <button type="button" class="prod-chip" data-prod="Грибы">Грибы</button>
+                  <button type="button" class="prod-chip" data-prod="Творог">Творог</button>
+                </div>
+              </div>
+
+              <div class="tg-bubble">
+                <p class="tg-heading" id="prod-result-title">🥕 По продуктам: Курица, Сыр, Картофель</p>
+                <p class="tg-muted" id="prod-result-meta">PostgreSQL FTS (морфология + свекла = свёкла)</p>
+                <ul class="tg-results-list" id="prod-results-list"></ul>
+                <div class="tg-ad">
+                  ──────────────<br>
+                  Доставка продуктов за 30 минут — промокод SHEF<br>
+                  <em>Реклама. ООО «ВкусМаркет», ИНН 7700000000 • erid: 2VtzqvShef01</em>
+                </div>
+              </div>
+              <div class="tg-inline-kb" id="prod-results-kb"></div>
+            </div>
+
+            <!-- PANEL 3: USER SUBMISSION (PHONE & PC) + WHITELIST -->
+            <div class="tg-body" id="panel-submit" role="tabpanel" hidden>
+              <div class="tg-bubble tg-bubble-user">
+                📎 <strong>charlotte_hd.png</strong> (4.2 МБ, без сжатия с компьютера) + 2 фото с телефона
+              </div>
+              <div class="tg-bubble">
+                <p class="tg-heading">✅ Добавлено фото: +3 (всего 3/5)</p>
+                <p class="tg-sec">
+                  📎 Файл <code>charlotte_hd.png</code> с компьютера автоматически сконвертирован в нативный Telegram <code>file_id</code> — пост корректно уйдёт и одиночным фото, и в альбоме.
+                </p>
+              </div>
+              <div class="tg-bubble">
+                <p class="tg-heading">🛡 Статус автора: первый рецепт</p>
+                <p class="tg-sec">
+                  Рецепт <strong>«Шарлотка с антоновкой»</strong> (#выпечка • ⏱ 45 мин) отправлен модератору.<br><br>
+                  После первого нажатия <strong>«✅ Одобрить + в белый список»</strong> ваши следующие рецепты выходят в канале мгновенно, а вам приходит прямая ссылка на публикацию.
+                </p>
+              </div>
+              <div class="tg-inline-kb">
+                <button type="button" class="tg-ikb-btn">⭐ Сохранить на мою полку</button>
+              </div>
+            </div>
+
+            <!-- PANEL 4: ADMIN & AUTOPOSTING -->
+            <div class="tg-body" id="panel-admin" role="tabpanel" hidden>
+              <div class="tg-bubble">
+                <p class="tg-heading">⚙️ Админ-панель «Полка шефа»</p>
+                <p class="tg-sec">
+                  • Режим автопостинга: <strong id="adm-mode-text">🟢 Сразу в канал</strong><br>
+                  • Слоты (Europe/Moscow): <code>09:00, 13:00, 17:00, 20:00</code><br>
+                  • В очереди из <code>.xlsx / .csv</code>: <strong>28 рецептов</strong><br>
+                  • Реклама и erid: <strong>🟢 ВКЛ</strong> (1 420 показов в канале • 610 в поиске)
+                </p>
+                <p class="tg-muted" id="adm-mode-hint">
+                  В слот 13:00 бот сам возьмёт следующий рецепт из таблицы и опубликует его в канал.
+                </p>
+              </div>
+              <div class="tg-inline-kb">
+                <button type="button" class="tg-ikb-btn tg-ikb-accent" id="adm-toggle-btn">
+                  🟢 Автопостинг: Сразу в канал (нажми, чтобы переключить)
+                </button>
+                <div class="tg-ikb-row">
+                  <button type="button" class="tg-ikb-btn">📥 Загрузить .xlsx/.csv</button>
+                  <button type="button" class="tg-ikb-btn">🖼 ID фото с ПК/телефона</button>
+                </div>
+                <button type="button" class="tg-ikb-btn">📢 Настроить «Реклама» и erid</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9 CATEGORIES STRIP -->
+    <section class="categories-strip" aria-label="Категории рецептов">
+      <div class="container">
+        <p class="strip-title">9 готовых рубрик с автохэштегами и фильтрацией по времени готовки:</p>
+        <div class="cat-list">
+          <span class="cat-pill">🍳 Завтраки <code>#завтраки</code></span>
+          <span class="cat-pill">🍲 Супы <code>#супы</code></span>
+          <span class="cat-pill">🍖 Горячее <code>#горячее</code></span>
+          <span class="cat-pill">🥗 Салаты <code>#салаты</code></span>
+          <span class="cat-pill">🥐 Выпечка <code>#выпечка</code></span>
+          <span class="cat-pill">🍰 Десерты <code>#десерты</code></span>
+          <span class="cat-pill">🫙 Заготовки <code>#заготовки</code></span>
+          <span class="cat-pill">🥤 Напитки <code>#напитки</code></span>
+          <span class="cat-pill">🥣 Соусы <code>#соусы</code></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CORE FEATURES BENTO -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Возможности</span>
+          <h2>Закрывает все задачи кулинарного канала и бота</h2>
+          <p>Без тяжёлых внешних сервисов, платных поисковых движков и ручной рутины администратора.</p>
+        </div>
+
+        <div class="bento">
+          <article class="card card-wide">
+            <div class="card-icon" aria-hidden="true">📸</div>
+            <h3>Архитектура «Умный пост» и лимит 1 024 знака</h3>
+            <p>
+              Telegram не позволяет вешать inline-кнопки на альбом из 2–5 фото и режет подпись к фото на 1 024 символах.
+              «Полка шефа» решает оба ограничения автоматически:
+            </p>
+            <ul class="check-list">
+              <li>Если рецепт длиннее 1 024 знаков — в канал выходят фото, ингредиенты и начало готовки, а полный текст открывается по deep-link кнопке в боте.</li>
+              <li>Для 2–5 фото уходит нативная галерея с якорем-ссылкой и мгновенно следом тихая карточка (без второго звукового уведомления) с кнопками рецепта и рекламы.</li>
+              <li>Все <code>message_id</code> поста связаны в базе в единую публикацию.</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">💻</div>
+            <h3>Фото с телефона и компьютера</h3>
+            <p>
+              Подписчики и админы могут отправлять обычные фото и альбомы со смартфона либо перетаскивать файлы
+              <strong>JPG / PNG / WebP без сжатия</strong> с компьютера — бот сам приводит их к формату Telegram Photo.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">🔎</div>
+            <h3>Морфология и «е = ё» в PostgreSQL</h3>
+            <p>
+              Встроенный русский стеммер Snowball + нормализация <code>ё → е</code> и <code>GIN</code>-индексы.
+              Запрос <em>«свекла»</em> находит <em>«борщ со свёклой»</em>, а <em>«курицу»</em> — <em>«куриное филе»</em>.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">🥕</div>
+            <h3>Подбор по 2–4 продуктам + «Моя полка»</h3>
+            <p>
+              Выбор популярных продуктов кнопками или ввод списком через запятую с ранжированием от полного совпадения (4/4) к частичному (3/4, 2/4), фильтр по минутам, «🎲 Случайный рецепт» и личное избранное.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">📅</div>
+            <h3>Автопостинг 3–4 раза в день из Excel/CSV</h3>
+            <p>
+              Загрузка <code>.xlsx</code> и <code>.csv</code> (UTF-8 и Windows-1251 из русского Excel) прямо в чат бота, скачивание шаблона, получение <code>file_id</code> для локальных фото и тумблер <strong>«Сразу в канал / Через одобрение»</strong>.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">🏷</div>
+            <h3>Реклама и маркировка erid</h3>
+            <p>
+              Нативный рекламный блок внизу каждого поста в канале и под выдачей поиска: текст, inline-кнопка со ссылкой, поле «Реклама», токен <code>erid</code> и раздельный счётчик показов.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- WORKFLOW -->
+    <section class="section section-alt" id="workflow">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Жизненный цикл рецепта</span>
+          <h2>Как работает модерация и белый список</h2>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-card">
+            <span class="step-num">01</span>
+            <h3>Новый автор или таблица</h3>
+            <p>
+              Пользователь заполняет пошаговую анкету за минуту (или админ загружает пакет рецептов файлом <code>.xlsx</code> / <code>.csv</code> в очередь расписания).
+            </p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">02</span>
+            <h3>Первая проверка → Белый список</h3>
+            <p>
+              Первое сообщение нового автора приходит модератору с превью. Нажатие «Одобрить + в белый список» открывает проверенному автору прямую публикацию без ожидания.
+            </p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">03</span>
+            <h3>Канал ↔ Трафик обратно в бота</h3>
+            <p>
+              Пост выходит в канале с хэштегом и рекламой, а кнопка «📖 Открыть полный рецепт» возвращает читателей в бота — в поиск, подбор по продуктам и личную полку.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ARCHITECTURE & VPS DEPLOY -->
+    <section class="section" id="deploy">
+      <div class="container deploy-grid">
+        <div>
+          <span class="section-kicker">Инфраструктура</span>
+          <h2>Безопасный запуск на VPS рядом с другими ботами</h2>
+          <p class="deploy-text">
+            Спроектирован специально под Ubuntu 24 VPS за NAT: работает через <strong>Long Polling</strong>,
+            не требует белого IP, SSL-сертификатов и проброса портов. База PostgreSQL 16 живёт во внутренней сети
+            <code>polka_shefa_net</code> и никак не пересекается с соседними контейнерами.
+          </p>
+          <ul class="check-list">
+            <li>Отдельные контейнеры <code>polka_shefa_bot</code> и <code>polka_shefa_db</code></li>
+            <li>Автоприменение SQL-миграций при старте</li>
+            <li>Очередь автопостинга в PostgreSQL — не теряется при рестарте</li>
+            <li>Покрытие unit-тестами (лимит 1 024, «Умный пост», импорт таблиц, расписание)</li>
+          </ul>
+        </div>
+
+        <div class="terminal-card" aria-label="Команды запуска на сервере">
+          <div class="terminal-bar">
+            <span class="t-dot"></span>
+            <span class="t-dot"></span>
+            <span class="t-dot"></span>
+            <span class="terminal-title">ubuntu@vps:~/polka-shefa</span>
+          </div>
+          <pre class="terminal-code"><code><span class="c-comment"># 1. Клонируем репозиторий и настраиваем .env</span>
+git clone https://github.com/psyspacez/polka-shefa.git
+cd polka-shefa
+cp .env.example .env
+nano .env
+
+<span class="c-comment"># 2. Поднимаем изолированный стек в фоне</span>
+docker compose up -d --build
+
+<span class="c-comment"># ✔ Container polka_shefa_db   Healthy</span>
+<span class="c-comment"># ✔ Container polka_shefa_bot  Started</span></code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>🍲 Полка шефа</strong> — Telegram-бот и кулинарный канал на Python (aiogram 3 + PostgreSQL 16).
+      </div>
+      <div class="footer-meta">
+        <a href="https://github.com/psyspacez/polka-shefa" target="_blank" rel="noopener noreferrer">
+          GitHub: psyspacez/polka-shefa
+        </a>
+        • Open Source (MIT)
+      </div>
+    </div>
+  </footer>
+
+  <script src="./script.js" defer></script>
+</body>
+</html>
